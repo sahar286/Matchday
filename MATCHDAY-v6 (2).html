@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MATCHDAY v2 – Your Club. Your Fans. Your Game.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A1B3D;--navy2:#13306b;--blue:#2F7BFF;--bg:#F2F5FB;--card:#fff;--line:#e0e7f4;--ink:#0d1a36;--mut:#5c6b88;--c1:#2F7BFF;--c2:#0A1B3D;--r:16px}
+*{box-sizing:border-box;margin:0}
+body{font-family:Heebo,system-ui,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.logo{font-weight:900;font-size:20px;letter-spacing:1px;display:flex;align-items:center;gap:8px;direction:ltr}
+.logo b{color:var(--blue)}
+.ball{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#cfe0ff 31% 55%,var(--blue) 56%)}
+.nav{display:flex;gap:4px;margin-inline-start:auto}
+.nav button{color:#b9c8e8;padding:8px 14px;border-radius:99px;font-weight:500;transition:.2s}
+.nav button.on,.nav button:hover{background:rgba(255,255,255,.12);color:#fff}
+.clubbtn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#fff;padding:5px 12px 5px 6px;border-radius:99px;font-size:14px}
+.bnav{display:none}
+@media(max-width:760px){.top .nav{display:none}.clubbtn{margin-inline-start:auto}.bnav{display:flex;position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom,0px)}.bnav button{flex:1;padding:9px 0;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}.bnav button span{font-size:19px}.bnav button.on{color:var(--blue);font-weight:700}}
+main{max-width:1000px;margin:0 auto;padding:16px}
+#app.enter{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.demo{background:#fff7e0;color:#6b4e00;font-size:13px;text-align:center;padding:6px 12px}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:24px;padding:34px 22px;text-align:center}
+.hero .logo{justify-content:center;font-size:38px}.hero .ball{width:34px;height:34px}
+.hero p{color:#b9c8e8;margin:6px 0 20px;direction:ltr}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#fff;padding:8px 16px 8px 10px;border-radius:99px;border:2px solid transparent;transition:.2s}
+.chip.on{border-color:var(--blue);background:rgba(47,123,255,.25)}
+h2{font-size:20px;margin:26px 0 12px}h3{font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.muted{color:var(--mut);font-size:14px}
+.teams{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.team{flex:1;text-align:center;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mid{text-align:center;min-width:110px}
+.score{display:flex;gap:10px;align-items:center;justify-content:center;font-size:44px;font-weight:900}.score i{font-style:normal;color:var(--mut)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#e8f0ff;color:var(--navy2)}
+.badge.live{background:#ffe4e4;color:#c01818}.badge.live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e02020;margin-inline-end:6px;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}
+.btn{background:var(--blue);color:#fff;padding:10px 20px;border-radius:12px;font-weight:700;transition:.2s;display:inline-block}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.btn.ghost{background:#e8f0ff;color:var(--navy2)}.btn.red{background:#fde8e8;color:#b01818}.btn.sm{padding:5px 12px;font-size:13px;border-radius:9px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:14px 0}
+.tabs button{padding:8px 16px;border-radius:99px;background:#fff;border:1px solid var(--line);white-space:nowrap;font-weight:500;transition:.2s}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row .grow{flex:1}
+.min{font-weight:900;color:var(--c1);min-width:38px}
+.bar{height:10px;background:#e8eefa;border-radius:9px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--c1);border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.opt{width:100%;text-align:start;display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff;transition:.2s}
+.opt:hover:not([disabled]){border-color:var(--blue);background:#f4f8ff}.opt.mine{border-color:var(--blue);background:#eaf2ff}
+.opt .o{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-weight:500}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cbd6ea;border-radius:10px;background:#fff}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:4px;background:#eef3fc;border-radius:99px;padding:3px 10px;font-size:13px}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.mi{border-radius:14px;overflow:hidden;background:var(--navy);color:#fff;position:relative;aspect-ratio:16/10;cursor:pointer;transition:.25s}.mi:hover{transform:translateY(-3px)}
+.mi.v{aspect-ratio:9/16}.mi img{width:100%;height:100%;object-fit:cover}
+.mi .cap{position:absolute;inset-inline:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(5,12,30,.9));font-size:14px;font-weight:500}
+.mi .play{position:absolute;inset:0;display:grid;place-items:center;font-size:36px;background:linear-gradient(135deg,var(--c2),var(--navy2))}
+.modal{position:fixed;inset:0;background:rgba(5,12,30,.65);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}.modal>div{background:#fff;border-radius:20px;padding:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto;animation:in .25s}
+.modal iframe,.modal video{width:100%;border:0;border-radius:12px;background:#000;aspect-ratio:16/9}.modal .vert iframe,.modal .vert video{aspect-ratio:9/16;max-height:70vh}
+.toast{position:fixed;bottom:96px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--navy);color:#fff;padding:10px 20px;border-radius:99px;z-index:60;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
+.lock{background:#f4f6fb;border:1px dashed #b8c5df;border-radius:12px;padding:12px;color:var(--mut);font-size:14px}
+.spons{background:linear-gradient(90deg,#eaf2ff,#fff);border:1px dashed var(--blue);border-radius:var(--r);padding:14px;text-align:center;margin-top:16px}
+.stat{margin:12px 0}.stat .h{display:flex;justify-content:space-between;font-weight:500;margin-bottom:4px}
+.plans{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.plans .card.cur{border:2px solid var(--blue)}
+.big{font-size:30px;font-weight:900}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:24px 16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* MATCHDAY community + Israeli league extension */
+.league-table{width:100%;border-collapse:collapse;font-size:14px}.selected-team-row{background:#eaf2ff;font-weight:800}.fixture-club{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.fixture-club-title{margin-bottom:10px;color:var(--ink)}.league-table th,.league-table td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.league-table th{color:var(--mut);font-weight:700;background:#f7f9fd}.league-table td:nth-child(2),.league-table th:nth-child(2){text-align:right;white-space:normal}.teamline{display:flex;align-items:center;gap:8px}.teamdot{width:10px;height:10px;border-radius:50%;flex:none}.post{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}.posthead{display:flex;align-items:center;gap:9px}.avatar{width:38px;height:38px;border-radius:50%;background:#e8f0ff;color:var(--navy);display:grid;place-items:center;font-weight:900}.postactions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.postactions button{background:#f2f5fb;padding:7px 12px;border-radius:9px;color:var(--navy2)}.comment{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.profilebox{display:flex;align-items:center;gap:14px}.profilebox .avatar{width:58px;height:58px;font-size:21px}.empty-state{padding:24px;text-align:center;color:var(--mut)}
+.club-confirm{text-align:center;padding:28px 18px;min-width:min(300px,80vw)}.club-confirm-mark{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:#e7f8ef;color:#16834a;font-size:30px;font-weight:900;box-shadow:0 8px 24px #16834a22}.confirm-loader{height:4px;background:#edf0f5;border-radius:9px;overflow:hidden;margin:20px auto 0;max-width:190px}.confirm-loader i{display:block;height:100%;width:40%;background:var(--blue);border-radius:9px;animation:confirmMove 1.35s ease-in-out forwards}@keyframes confirmMove{to{width:100%}}
+@media(max-width:600px){.league-table{font-size:12px}.league-table th,.league-table td{padding:7px 4px}.hide-mobile{display:none}}
+
+
+.fixture-source{font-size:12px;color:var(--mut);margin:8px 0 14px}.fixture-list{display:grid;gap:12px}.fixture-club{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 4px 16px #0a1b3d08}.fixture-club-title{display:flex;align-items:center;gap:9px;margin-bottom:10px}.fixture-club-title .muted{margin-inline-start:auto;font-size:12px}.fixture-card{background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:11px}.fixture-meta{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:12px;margin-bottom:10px}.fixture-versus{display:flex;align-items:center;justify-content:space-around;gap:8px}.fixture-side{display:flex;flex:1;flex-direction:column;align-items:center;text-align:center;gap:5px;font-size:13px}.fixture-vs{font-size:17px;font-weight:900;color:var(--blue)}.fixture-foot{text-align:center;color:var(--mut);font-size:12px;margin-top:9px}
+
+
+/* MATCHDAY editorial news cards */
+.news-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:22px}
+.news-count{background:#edf3fb;color:#31517d;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;white-space:nowrap;margin-top:16px}
+.news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:14px;margin-top:10px}
+.news-card{display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-width:0;box-shadow:0 4px 16px rgba(21,42,72,.045)}
+.news-art{height:112px;position:relative;display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(120deg,var(--n1),var(--n2));color:#fff;overflow:hidden}
+.news-art:before,.news-art:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.18);border-radius:50%;width:180px;height:180px;right:-35px;top:-95px}
+.news-art:after{width:125px;height:125px;right:auto;left:-45px;top:55px}
+.news-art>span{font-size:20px;font-weight:900;letter-spacing:.3px;text-shadow:0 2px 8px rgba(0,0,0,.18)}
+.news-art-label{position:absolute;bottom:6px;left:9px;font-size:9px;opacity:.72;z-index:2}
+.news-crest{z-index:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.2))}
+.news-copy{padding:14px;display:flex;flex-direction:column;flex:1}
+.news-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--mut);font-size:11px}
+.news-kind{background:#eef3fa;color:#36577f;border-radius:6px;padding:4px 7px;font-weight:800}
+.news-copy h3{font-size:17px;line-height:1.35;margin:0 0 7px;color:var(--ink)}
+.news-copy p{font-size:13px;line-height:1.65;color:var(--mut);margin:0 0 14px}
+.news-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto;font-size:11px;color:var(--mut)}
+.news-foot a{font-weight:800;color:var(--blue);text-decoration:none;white-space:nowrap}
+.news-foot a:hover{text-decoration:underline}
+@media(max-width:480px){.news-grid{grid-template-columns:1fr}.news-art{height:100px}.news-heading{gap:6px}.news-count{font-size:11px}}
+</style>
+<style>
+.authbtn{background:#fff;color:#0A1B3D;font-weight:800;padding:8px 14px;border-radius:99px;white-space:nowrap}
+.authbox{background:#fff;border-radius:20px;padding:24px;max-width:460px;margin:auto}
+.authbox h2{margin:0 0 6px}.authbox label{display:block;font-weight:700;margin:14px 0 6px}
+.authbox input,.authbox select{width:100%;padding:13px;border:1px solid #d7e0f0;border-radius:12px;background:#fff}
+.authmain{width:100%;background:#2F7BFF;color:#fff;font-weight:900;padding:14px;border-radius:12px;margin-top:18px}
+.authalt{width:100%;padding:12px;color:#2F7BFF;font-weight:800}.autherr{background:#ffecec;color:#a00;padding:10px;border-radius:10px;margin-top:12px;display:none}
+@media(max-width:760px){.authbtn{padding:7px 10px;font-size:13px}.clubbtn{display:none}}
+</style></head>
+<body>
+<div class="demo">MATCHDAY · אבטיפוס פעיל | טבלת הליגה ולוח המשחקים לפי 365Scores נכון ל־17.12.2026 | נתוני קהילה נשמרים מקומית בדפדפן.</div>
+<header class="top">
+  <button class="logo" data-a="go" data-v="home" aria-label="MATCHDAY"><span class="ball"></span>MATCH<b>DAY</b></button>
+  <nav class="nav" id="nav"></nav>
+  <button class="clubbtn" id="clubbtn" data-a="pick"></button><button class="authbtn" id="authbtn">התחברות</button>
+</header>
+<main><div id="app"></div></main>
+<nav class="bnav" id="bnav"></nav>
+<div class="modal" id="modal"><div id="mbody"></div></div>
+<div class="toast" id="toast"></div>
+<footer>MATCHDAY · Your Club. Your Fans. Your Game.<br>אבטיפוס מסחרי ראשוני – לא מוצר ייצור.</footer>
+
+<script>
+/* ================= 1. עזרים ================= */
+const KEY='matchday_proto_v1', DAY=864e5, ADMIN_PIN='1234';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmt=d=>new Date(d).toLocaleString('he-IL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
+function openModal(h){$('#mbody').innerHTML=h;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on');$('#mbody').innerHTML=''}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ================= 2. נתוני הדגמה ================= */
+function ph(t,a,b){const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="400" cy="230" r="90" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6"/><path d="M0 230H800" stroke="#fff" stroke-opacity=".25" stroke-width="6"/><text x="400" y="440" fill="#fff" font-size="34" text-anchor="middle" font-family="sans-serif">${t}</text></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
+const emptyStats=()=>({poss:[50,50],shots:[0,0],on:[0,0],corners:[0,0],fouls:[0,0]});
+function mkClub(id,name,short,c1,c2,names,opps,plan){
+  const pos=['GK','DF','DF','DF','DF','MF','MF','MF','FW','FW','FW','GK','DF','MF'];
+  const players=names.map((n,i)=>({id:id+'p'+i,name:n,num:i+1,pos:pos[i]})),t=Date.now();
+  const m1={id:id+'m1',opp:opps[0],home:true,date:t-4*DAY,status:'finished',hs:2,as:1,clock:{run:false,base:90,t0:0},lineup:players.slice(0,11).map(p=>p.id),
+    events:[{id:uid(),min:12,type:'goal',team:'h',text:players[8].name},{id:uid(),min:34,type:'yellow',team:'a',text:'שחקן היריבה'},{id:uid(),min:58,type:'goal',team:'a',text:'שחקן היריבה'},{id:uid(),min:71,type:'sub',team:'h',text:'נכנס: '+players[13].name+' · יצא: '+players[7].name},{id:uid(),min:83,type:'goal',team:'h',text:players[9].name}],
+    stats:{poss:[54,46],shots:[14,9],on:[6,3],corners:[7,4],fouls:[11,13]}};
+  const m2={id:id+'m2',opp:opps[1],home:false,date:t+3*DAY,status:'upcoming',hs:0,as:0,clock:{run:false,base:0,t0:0},lineup:[],events:[],stats:emptyStats()};
+  return {id,name,short,c1,c2,plan,players,matches:[m1,m2],
+    news:[{id:uid(),title:'השבוע במועדון',body:'אימון פתוח לקהל ביום חמישי. הכניסה חופשית לכל האוהדים.',date:t-DAY},{id:uid(),title:'עדכון סגל',body:'שחקן חדש הצטרף לאימונים לקראת המשחק הקרוב.',date:t-2*DAY}],
+    polls:[{id:uid(),q:'איזה חולצה תרצו לראות בעונה הבאה?',closed:false,opts:[{t:'כחולה קלאסית',v:18},{t:'לבנה עם פס',v:9},{t:'שחורה',v:5}]}],
+    media:[{id:uid(),type:'photo',title:'חימום לפני המשחק (תמונת הדגמה)',url:ph('תמונת הדגמה',c1,c2)},{id:uid(),type:'photo',title:'האוהדים ביציע (תמונת הדגמה)',url:ph('תמונת הדגמה',c2,c1)}],
+    mom:{[m1.id]:{[players[8].id]:42,[players[5].id]:27,[players[0].id]:11}},
+    preds:{[m2.id]:[{h:1,a:2,d:1},{h:0,a:1,d:1},{h:1,a:1,d:1},{h:2,a:1,d:1},{h:0,a:2,d:1},{h:1,a:2,d:1}]},
+    fans:[{name:'אוהד דמו א׳',pts:140,demo:1},{name:'אוהדת דמו ב׳',pts:95,demo:1},{name:'אוהד דמו ג׳',pts:60,demo:1}],
+    sponsor:{name:'',text:'',url:''}};
+}
+function seed(){
+  const teams=[
+    ['beitar','בית״ר ירושלים','בית״ר','#f5c400','#171717','טדי'],
+    ['sakhnin','בני סכנין','סכנין','#d71920','#ffffff','דוחא'],
+    ['bs','הפועל באר שבע','ב״ש','#d71920','#ffffff','טרנר'],
+    ['hhaifa','הפועל חיפה','הפ׳ חיפה','#d71920','#111111','סמי עופר'],
+    ['hjerusalem','הפועל ירושלים','הפ׳ י-ם','#d71920','#111111','טדי'],
+    ['hpt','הפועל פתח תקווה','הפ׳ פ״ת','#1769aa','#ffffff','המושבה'],
+    ['hrg','הפועל רמת גן','הפ׳ ר״ג','#d71920','#ffffff','רמת גן'],
+    ['hta','הפועל תל אביב','הפ׳ ת״א','#d71920','#ffffff','בלומפילד'],
+    ['mhaifa','מכבי חיפה','מכבי חיפה','#16864a','#ffffff','סמי עופר'],
+    ['netanya','מכבי נתניה','נתניה','#f4d21f','#111111','נתניה'],
+    ['mpt','מכבי פתח תקווה','מכבי פ״ת','#1769aa','#ffffff','המושבה'],
+    ['mta','מכבי תל אביב','מכבי ת״א','#f4d21f','#1769aa','בלומפילד'],
+    ['tiberias','עירוני טבריה','טבריה','#1769aa','#ffffff','גרין'],
+    ['ksh','עירוני קריית שמונה','ק״ש','#1769aa','#ffffff','קריית שמונה']
+  ];
+  const clubs={};teams.forEach(([id,name,short,c1,c2,stadium])=>{clubs[id]={id,name,short,c1,c2,stadium,plan:'basic',players:[],matches:[],news:[],polls:[{id:id+'-poll-start',q:'מה הכי חשוב לכם לראות מהמועדון בעדכונים הקרובים?',closed:false,opts:[{t:'חדשות ועדכוני סגל',v:0},{t:'תוכן מאחורי הקלעים',v:0},{t:'מידע על משחקים וכרטיסים',v:0}]}],media:[],mom:{},preds:{},fans:[],sponsor:{name:'',text:'',url:''}}});
+  return {clubs,me:{name:'אוהד/ת MATCHDAY',mom:{},poll:{},pred:{},pts:{},awarded:{},team:'bs'},community:[]};
+}
+let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!DB||!DB.clubs)DB=seed();
+if(DB.clubs.north&&DB.clubs.sharon){const clean=seed();clean.me={...clean.me,...DB.me};DB=clean;}
+if(!DB.community)DB.community=[];
+if(!DB.me.team||!DB.clubs[DB.me.team])DB.me.team=Object.keys(DB.clubs)[0];
+Object.values(DB.clubs).forEach(c=>{if(!c.stadium)c.stadium='אצטדיון ביתי';if(!Array.isArray(c.polls))c.polls=[];if(!c.polls.length)c.polls.push({id:c.id+'-poll-start',q:'מה הכי חשוב לכם לראות מהמועדון בעדכונים הקרובים?',closed:false,opts:[{t:'חדשות ועדכוני סגל',v:0},{t:'תוכן מאחורי הקלעים',v:0},{t:'מידע על משחקים וכרטיסים',v:0}]});});
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('השמירה נכשלה – ייתכן שהקובץ גדול מדי')}}
+
+/* ================= 3. מצב ואחזור ================= */
+const S={club:DB.clubs.bs?'bs':Object.keys(DB.clubs)[0],view:'home',mid:null,mt:'events',ft:'mom',showMom:false,admin:false,at:'matches',am:null};
+const C=()=>DB.clubs[S.club], prem=()=>C().plan==='premium';
+const findM=(c,id)=>c.matches.find(m=>m.id===id);
+const key=(id)=>S.club+':'+id;
+function nextM(c){const l=c.matches.filter(m=>m.status==='live');if(l.length)return l[0];return c.matches.filter(m=>m.status==='upcoming').sort((a,b)=>a.date-b.date)[0]}
+
+/* לוח משחקים קרובים – נתוני 365Scores שנבדקו ב-17.12.2026 */
+const LEAGUE_FIXTURES=[
+ {round:15,date:'2026-12-18',time:'12:00',home:'hjerusalem',away:'hpt'},
+ {round:15,date:'2026-12-19',time:'13:00',home:'hta',away:'hhaifa'},
+ {round:15,date:'2026-12-19',time:'16:00',home:'tiberias',away:'ksh'},
+ {round:15,date:'2026-12-19',time:'16:00',home:'mpt',away:'sakhnin'},
+ {round:15,date:'2026-12-19',time:'17:30',home:'netanya',away:'beitar'},
+ {round:15,date:'2026-12-20',time:'18:15',home:'bs',away:'hrg'},
+ {round:15,date:'2026-12-21',time:'18:30',home:'mhaifa',away:'mta'},
+ {round:16,date:'2026-12-29',time:'17:30',home:'ksh',away:'hjerusalem'},
+ {round:16,date:'2026-12-29',time:'17:30',home:'tiberias',away:'mpt'},
+ {round:16,date:'2026-12-29',time:'17:45',home:'hpt',away:'mhaifa'},
+ {round:16,date:'2026-12-29',time:'18:00',home:'beitar',away:'sakhnin'},
+ {round:16,date:'2026-12-30',time:'17:45',home:'hhaifa',away:'netanya'},
+ {round:16,date:'2026-12-30',time:'18:00',home:'hrg',away:'hta'},
+ {round:16,date:'2026-12-30',time:'18:30',home:'mta',away:'bs'}
+];
+/* טבלת ליגת העל לפי 365Scores, נכון ל-17.12.2026 */
+const OFFICIAL_STANDINGS=[
+ {id:'mta',p:14,w:10,d:4,l:0,gf:39,ga:12,gd:27,pts:34},
+ {id:'hta',p:14,w:9,d:2,l:3,gf:26,ga:10,gd:16,pts:29},
+ {id:'bs',p:14,w:9,d:2,l:3,gf:27,ga:18,gd:9,pts:29},
+ {id:'mhaifa',p:14,w:8,d:1,l:5,gf:27,ga:23,gd:4,pts:25},
+ {id:'beitar',p:14,w:7,d:4,l:3,gf:20,ga:16,gd:4,pts:25},
+ {id:'netanya',p:14,w:6,d:5,l:3,gf:24,ga:14,gd:10,pts:23},
+ {id:'sakhnin',p:14,w:4,d:7,l:3,gf:9,ga:8,gd:1,pts:19},
+ {id:'hhaifa',p:14,w:4,d:4,l:6,gf:17,ga:25,gd:-8,pts:16},
+ {id:'mpt',p:14,w:4,d:3,l:7,gf:20,ga:27,gd:-7,pts:15},
+ {id:'hjerusalem',p:14,w:2,d:5,l:7,gf:18,ga:28,gd:-10,pts:11},
+ {id:'hrg',p:14,w:3,d:1,l:10,gf:9,ga:25,gd:-16,pts:10},
+ {id:'ksh',p:14,w:2,d:3,l:9,gf:10,ga:21,gd:-11,pts:9},
+ {id:'hpt',p:14,w:2,d:3,l:9,gf:10,ga:24,gd:-14,pts:9},
+ {id:'tiberias',p:14,w:3,d:6,l:5,gf:15,ga:20,gd:-5,pts:6}
+];
+const orderedClubs=()=>OFFICIAL_STANDINGS.map(r=>DB.clubs[r.id]).filter(Boolean);
+function clubFixtures(id){const today=new Date();const iso=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');return LEAGUE_FIXTURES.filter(f=>(f.home===id||f.away===id)&&f.date>=iso).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function clubNextFixture(id){return clubFixtures(id)[0]}
+function fixtureDate(f){return new Date(f.date+'T12:00:00+02:00').toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'long',timeZone:'Asia/Jerusalem'})}
+function fixtureCard(f,id){const h=DB.clubs[f.home],a=DB.clubs[f.away],mine=DB.clubs[id],op=f.home===id?a:h;return `<div class="fixture-card"><div class="fixture-meta"><span>מחזור ${f.round}</span><b>${fixtureDate(f)} · ${f.time}</b></div><div class="fixture-versus"><div class="fixture-side">${crest({short:h.short,c1:h.c1,c2:h.c2},42)}<b>${esc(h.name)}</b></div><div class="fixture-vs">VS</div><div class="fixture-side">${crest({short:a.short,c1:a.c1,c2:a.c2},42)}<b>${esc(a.name)}</b></div></div><div class="fixture-foot">${f.home===id?'🏠 משחק בית':'✈️ משחק חוץ'} · היריבה: ${esc(op.name)}</div></div>`}
+function vFixtures(){const clubs=orderedClubs();return `<h2 style="margin-top:6px">לוח המשחקים הקרובים</h2><p class="muted">המשחקים מסודרים לפי דירוג הליגה, ובתוך כל קבוצה לפי תאריך ושעה.</p><div class="fixture-source">נתוני לוח המשחקים לפי 365Scores · 17.12.2026</div><div class="fixture-list">${clubs.map(c=>{const fs=clubFixtures(c.id);return `<section class="fixture-club"><button class="fixture-club-title" data-a="club" data-id="${c.id}" style="width:100%;text-align:right;background:transparent;border:0;display:flex;align-items:center;gap:9px">${crest({short:c.short,c1:c.c1,c2:c.c2},34)}<b>${esc(c.name)}</b><span class="muted" style="margin-inline-start:auto">${esc(c.stadium||'')} · עמוד הקבוצה ←</span></button>${fs.length?fs.map(f=>fixtureCard(f,c.id)).join(''):'<div class="muted">אין משחקים עתידיים בלוח שהוזן.</div>'}</section>`}).join('')}</div><p class="muted" style="font-size:12px;margin-top:12px">שעות המשחקים לפי שעון ישראל. מועדים עשויים להשתנות.</p><a class="btn ghost" href="https://www.365scores.com/he/football/league/premier-league-42/matches" target="_blank" rel="noopener">צפייה בלוח המלא ב־365Scores ↗</a>`}
+
+function countdown(m){if(!m)return 'טרם נקבע משחק';if(m.status==='live')return 'המשחק בשידור חי';const ms=m.date-Date.now();if(ms<=0)return 'המשחק אמור להתחיל';const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/3600000),mi=Math.floor(ms%3600000/60000);return `${d?d+' ימים · ':''}${h} שעות · ${mi} דקות`}
+setInterval(()=>document.querySelectorAll('[data-countdown]').forEach(e=>{const m=findM(C(),e.dataset.countdown);e.textContent=countdown(m)}),30000);
+function lastM(c){return c.matches.filter(m=>m.status==='finished').sort((a,b)=>b.date-a.date)[0]}
+function curM(c){return findM(c,S.mid)||nextM(c)||lastM(c)||c.matches[0]}
+function teams(m,c){const op=DB.clubs[m.oppId],a={name:c.name,short:c.short,c1:c.c1,c2:c.c2,club:1},b=op?{name:op.name,short:op.short,c1:op.c1,c2:op.c2,club:1}:{name:m.opp||'יריבה',short:(m.opp||'יריבה').replace(/[^\u05d0-\u05eaA-Za-z]/g,'').slice(0,2),c1:'#8aa0c8',c2:'#1d2f57'};return m.home?[a,b]:[b,a]}
+const CLUB_LOGOS={
+ 'בית״ר':'https://commons.wikimedia.org/wiki/Special:FilePath/Beitar.svg',
+ 'סכנין':'https://assets.football-logos.cc/logos/israel/1500x1500/bnei-sakhnin.059bb176.png',
+ 'ב״ש':'https://www.football.org.il/ImageServer/GetImage.ashx?id=492769&type=2',
+ 'הפ׳ חיפה':'https://www.logotypes101.com/logos/859/3F794FD794966E4AFF274DE1A6241297/hapoel_haifa_fc.png',
+ 'הפ׳ י-ם':'https://www.football.org.il/ImageServer/GetImage.ashx?id=492413&type=2',
+ 'הפ׳ פ״ת':'https://www.clipartmax.com/png/middle/260-2602839_hapoel-petah-tikva-logo.png',
+ 'הפ׳ ר״ג':'https://assets.football-logos.cc/logos/israel/1500x1500/hapoel-ramat-gan.b21af54b.png',
+ 'הפ׳ ת״א':'https://images.one.co.il/images/msites/leagues/logos150/842d7a018c2ae3ee14889e8ddc9d2cc9.png',
+ 'מכבי חיפה':'https://images.one.co.il/images/msites/leagues/logos150/8d9a866748d98bda524cf074fffd37e1.png',
+ 'נתניה':'https://static.wixstatic.com/media/e965fb_08e432ae65224261b9adc5326a52adad~mv2.png/v1/fill/w_500%2Ch_500%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/img-logo-maccabi-natanya.png',
+ 'מכבי פ״ת':'https://img.favpng.com/4/16/6/maccabi-petah-tikva-f-c-israeli-premier-league-hapoel-petach-tikva-fc-hapoel-acre-f-c-png-favpng-UG6CbMd0BWvMRPVEePZ0rwFSG.jpg',
+ 'מכבי ת״א':'https://icon2.cleanpng.com/20180805/ujl/afwddl2jh.jpg',
+ 'טבריה':'https://www.zerozero.pt/img/logos/equipas/232737_imgbank_1690470010.png',
+ 'ק״ש':'https://awayday.io/app/uploads/2025/11/hapoel_ironi_kiryat_shmona_logo.png'
+};
+function crest(t,s=52){const url=CLUB_LOGOS[t.short];const fallback=`<svg width="${s}" height="${s}" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 3 54 11v20c0 14-11 22-24 26C17 53 6 45 6 31V11z" fill="${t.c2}" stroke="${t.c1}" stroke-width="4"/><text x="30" y="37" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="Heebo,Arial">${esc(t.short)}</text></svg>`;return `<span class="crest-wrap" style="width:${s}px;height:${s}px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 ${s}px">${url?`<img src="${url}" alt="סמל ${esc(t.short)}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:contain" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`:''}<span style="${url?'display:none;':''}">${fallback}</span></span>`}
+function minute(m){return m.clock.run?m.clock.base+Math.floor((Date.now()-m.clock.t0)/60000):m.clock.base}
+function clockTxt(m){return m.status==='upcoming'?'טרם החל':m.status==='finished'?'סיום':(m.clock.run?'':'הפסקה ')+minute(m)+"'"}
+const badge=m=>m.status==='live'?`<span class="badge live" data-clock="${m.id}">${clockTxt(m)}</span>`:`<span class="badge">${m.status==='finished'?'הסתיים':'טרם החל'}</span>`;
+setInterval(()=>document.querySelectorAll('[data-clock]').forEach(e=>{const m=findM(C(),e.dataset.clock);if(m)e.textContent=clockTxt(m)}),1000);
+function outcome(h,a){return h>a?'H':h<a?'A':'D'}
+function addPts(n){const m=DB.me;m.pts[S.club]=(m.pts[S.club]||0)+n}
+
+/* ================= 4. תצוגות ================= */
+function matchCard(m,c,cta){const [h,a]=teams(m,c);return `<div class="card"><div class="teams"><div class="team">${crest(h)}${esc(h.name)}</div><div class="mid">${m.status==='upcoming'?`<div class="big">VS</div>`:`<div class="score"><b>${m.hs}</b><i>:</i><b>${m.as}</b></div>`}${badge(m)}<div class="muted" style="margin-top:4px">${fmt(m.date)}</div>${m.status==='upcoming'?`<div class="pill" data-countdown="${m.id}" style="margin-top:7px">${countdown(m)}</div>`:''}</div><div class="team">${crest(a)}${esc(a.name)}</div></div>${cta?`<div style="text-align:center;margin-top:14px"><button class="btn" data-a="match" data-id="${m.id}">כניסה למרכז המשחק</button></div>`:''}</div>`}
+/* ================= חדשות מאומתות לפי קבוצה =================
+   תקצירים מקוריים של MATCHDAY על בסיס כתבות וקישורים חיצוניים.
+   לא מדובר בתוכן שנכתב על ידי המועדונים. */
+const EDITORIAL_NEWS={
+  beitar:[
+    {title:'בית״ר תעמוד לדין בעקבות אירועי טדי',body:'בעקבות האירועים בסיום המשחק מול הפועל תל אביב, בית״ר הועמדה לדין בסעיף נסיבות מחמירות. לפי הדיווח, הסעיף עשוי להשפיע על חומרת העונש, אך לא הוצגה דרישה ודאית להפחתת נקודות בפועל.',date:'15.12.2026',sourceName:'ספורט 5',source:'https://www.sport5.co.il/articles.aspx?FolderID=64&docID=573490',kind:'משמעת'},
+    {title:'הפציעות פתחו הזדמנות ליוני עוזר בבית״ר',body:'הפציעות של מיגל סילבה ואלכסיס סרנה אילצו את הצוות המקצועי לבצע שינויים, ופתחו לשחקנים נוספים הזדמנות להוכיח את עצמם. יוני עוזר קיבל הזדמנות בין הקורות לקראת המשחק מול הפועל תל אביב.',date:'14.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879452',kind:'סגל ופציעות'}
+  ],
+  sakhnin:[
+    {title:'בני סכנין מעוניינת בקייס גאנם',body:'לפי הדיווח, סכנין סימנה את חלוץ עירוני טבריה כמועמד לחיזוק בינואר. הצורך בחיזוק התקפי בולט לאחר שהקבוצה כבשה מעט שערים וסיימה שלושה משחקים רצופים בתיקו ללא שערים.',date:'16.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879696',kind:'חלון העברות'},
+    {title:'עונש ההרחקה של יוסי אבוקסיס עוכב',body:'בית הדין העליון קיבל את בקשת מאמן בני סכנין לעכב את ביצוע יתרת ההרחקה עד להכרעה בערעור. המשמעות הייתה שיוכל לעמוד על הקווים במשחק הקרוב, כל עוד הערעור לא יידחה קודם לכן.',date:'14.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879485',kind:'חדשות המועדון'}
+  ],
+  bs:[
+    {title:'גנאח החזיר את באר שבע למסלול עם צמד',body:'אחרי ההפסד ליובנטוס, באר שבע ניצחה 1:3 את הפועל חיפה. זאהי אחמד גנאח כבש צמד וזכה למחמאות, ובמועדון הדגישו את החשיבות של התגובה מול הקהל.',date:'15.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879550',kind:'סיכום משחק'},
+    {title:'ז׳ואאו ויקטור צפוי לעמוד לבירור',body:'הדיווח עסק בסטורי ביקורתי שפרסם השחקן לאחר שלא נכלל בסגל במשחק מול הפועל חיפה. לפי הפרסום, בבאר שבע שקלו צעדים משמעתיים, בעוד רן קוז׳וך אמר שהשחקן עוד יתרום לקבוצה.',date:'15.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879532',kind:'חדשות סגל'}
+  ],
+  hhaifa:[
+    {title:'ווהיב חביבאללה ייעדר גם מול הפועל תל אביב',body:'קשר הפועל חיפה סובל מקרע נוסף בשריר הירך האחורי ויחמיץ את המשחק הקרוב. במקביל, במועדון מקווים להחזיר לסגל את דור מלול ואיבן קריצ׳אק.',date:'17.12.2026',sourceName:'ספורט 5',source:'https://m.sport5.co.il/articles.aspx?FolderID=64&docID=573663',kind:'פציעות'},
+    {title:'אכזבה וביקורת בהפועל חיפה אחרי ההפסד לבאר שבע',body:'לאחר הפסד 3:1 להפועל באר שבע, נשמעה ביקורת במועדון על היכולת ההגנתית והקישור. חיים סילבס תיאר קבוצה חסרת ביטחון, והדיווח ציין שגם מכת הפציעות החריפה.',date:'15.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879534',kind:'סיכום משחק'}
+  ],
+  hjerusalem:[
+    {title:'ילדים ייכנסו בחינם: הפועל ירושלים רוצה לחזור לנצח',body:'לקראת המשחק מול הפועל פתח תקווה בטדי, המועדון הודיע על כניסה חופשית לילדים עד גיל 8 בהרשמה מראש. הילאי מלמן חזר לאימונים ונמצא כשיר, בעוד עבדולסלאם סאני צפוי להיעדר.',date:'16.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879737',kind:'אוהדים ומשחק'},
+    {title:'בהפועל ירושלים קיבלו את נקודת התיקו בפרופורציה',body:'אחרי תקופה קשה ושני הפסדים, הקבוצה סיימה ב-0:0 מול הפועל רמת גן ושמרה לראשונה העונה על שער נקי. במועדון קיוו שהיציבות ההגנתית תסייע להמשך הדרך.',date:'06.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3878641',kind:'סיכום משחק'}
+  ],
+  hpt:[
+    {title:'הפועל פתח תקווה חזרה מ-3:0 ל-3:3 מול טבריה',body:'במשחק דרמטי במחזור ה-14, הפועל פתח תקווה הובילה 0:3 אך עירוני טבריה חזרה והשוותה. רועי לוי, נועם כהן ואריק בילה כבשו למלאבסים.',date:'11.12.2026',sourceName:'ישראל ספורט',source:'https://isport.co.il/%D7%93%D7%99%D7%95%D7%95%D7%97-%D7%97%D7%99-%D7%9E%D7%9C%D7%99%D7%92%D7%AA-%D7%94%D7%A2%D7%9C-%D7%94%D7%A4%D7%95%D7%A2%D7%9C-%D7%A4%D7%AA-%D7%A2%D7%99%D7%A8%D7%95%D7%A0%D7%99-%D7%98%D7%91%D7%A8/',kind:'סיכום משחק'},
+    {title:'נדחתה בקשת הפועל פתח תקווה לדיון נוסף על ההפסד הטכני',body:'בית הדין העליון דחה את בקשת המועדון לקיים דיון נוסף בהרכב מורחב בפרשת שיתוף 12 השחקנים. ההחלטה הותירה על כנו את ההפסד הטכני שנקבע לקבוצה.',date:'13.12.2026',sourceName:'ישראל ספורט',source:'https://isport.co.il/נדחתה-בקשת-הפועל-פתח-תקווה-לדיון-נוסף-ע/',kind:'החלטת בית הדין'}
+  ],
+  hrg:[
+    {title:'שחקני הפועל רמת גן ביקרו במרכז שניידר',body:'שחקני הקבוצה פגשו ילדים המאושפזים במרכז שניידר ואת בני משפחותיהם, והעניקו להם מתנות ומזכרות. במועדון הדגישו את חשיבות המעורבות הקהילתית גם בתקופה של מאבקי תחתית.',date:'15.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879623',kind:'קהילה'},
+    {title:'הפועל רמת גן נערכת לשינויים בחלון ינואר',body:'לאחר ההפסד למכבי חיפה, דווח על אכזבה במועדון ועל מחשבות לגבי שחרור שחקנים וחיזוק מספר עמדות. לפי הפרסום, הצוות המקצועי בחן צירוף של לפחות שלושה שחקנים.',date:'13.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879331',kind:'חלון העברות'}
+  ],
+  hta:[
+    {title:'הפועל תל אביב פנתה לשרים בעקבות האירועים בטדי',body:'המועדון שלח מכתב לשר הספורט, לשר לביטחון לאומי ולראשי הכדורגל בעקבות האירועים במשחק מול בית״ר. במכתב הודגש החשש לשלום האוהדים והצורך להפיק לקחים.',date:'15.12.2026',sourceName:'ספורט 5',source:'https://www.sport5.co.il/articles.aspx?FolderID=64&docID=573472',kind:'אוהדים ובטיחות'},
+    {title:'בהפועל נערכים להחלטה על עתיד דניאל דאפה',body:'לפי הדיווח, הביקוש לשחקן עולה ובמועדון מבינים כי ייתכן שיידרשו לקבל החלטה בעניינו במהלך חלון ינואר. מדובר בנושא מקצועי וכלכלי שעשוי להשפיע על הסגל.',date:'17.12.2026',sourceName:'ספורט 5',source:'https://www.sport5.co.il/articles.aspx?FolderID=64&docID=573669',kind:'סגל ורכש'}
+  ],
+  mhaifa:[
+    {title:'שני שחקני נוער התאמנו עם הקבוצה הבוגרת',body:'ליאם לוסקי ונועם גולדנברג הצטרפו לאימוני מכבי חיפה לקראת המשחק מול מכבי תל אביב. האימון השני הופסק מוקדם בשל מזג האוויר, ובצוות נותרה התלבטות לגבי עמדה אחת בחלק הקדמי.',date:'17.12.2026',sourceName:'רדיו חיפה 107.5',source:'https://1075.fm/item/230999',kind:'מחלקת נוער'},
+    {title:'מכבי חיפה מחתה על איסור הכנסת ציוד עידוד',body:'מנכ״ל המועדון איציק עובדיה הגדיר את החלטת המשטרה לאסור הכנסת ציוד עידוד ככזו שפוגעת בערך הספורטיבי. במועדון קיוו להגיע להבנות לפני המשחק הגדול מול מכבי תל אביב.',date:'16.12.2026',sourceName:'וואלה ספורט',source:'https://www.mhaifafc.com/news/57076',kind:'אוהדים'}
+  ],
+  netanya:[
+    {title:'רוני לוי: בנינו קבוצה חזקה והיריבות מעריכות אותנו',body:'בריאיון לקראת המשחק מול בית״ר ירושלים, המאמן דיבר על סגנון המשחק ההתקפי ועל הצורך להוכיח את היכולת בכל מחזור. עזיז אוואטרה חזר לאימונים מלאים וצפוי להיות כשיר.',date:'17.12.2026',sourceName:'ONE',source:'https://sites.one.co.il/Mobile/Article/541964.html',kind:'ריאיון'},
+    {title:'עזיז אוואטרה חזר לאימונים לקראת בית״ר',body:'הקשר התאושש מהפציעה וחזר לאימונים מלאים. במקביל, הגעת המנכ״ל החדש לוקאס פדרוזו התעכבה, ובמועדון נערכו לאצטדיון מלא מול בית״ר.',date:'16.12.2026',sourceName:'ONE',source:'https://www.one.co.il/Article/541836.html',kind:'עדכון סגל'}
+  ],
+  mpt:[
+    {title:'מכבי פתח תקווה סיימה ב-0:0 מול קריית שמונה',body:'הקבוצות נפרדו ללא שערים במחזור ה-14. מכבי פתח תקווה שיחקה בעשרה שחקנים לאחר הרחקתו של אלוז׳ יאו, והצליחה לשמור על התוצאה עד הסיום.',date:'12.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879208',kind:'סיכום משחק'},
+    {title:'נתניה ניצחה את מכבי פתח תקווה 1:3',body:'מכבי פתח תקווה הפסידה בנתניה במחזור ה-13. איתן טיבי כבש למלאבסים, אך שערים של דאבו, בילו וחוגי הכריעו את המשחק לטובת המארחת.',date:'07.12.2026',sourceName:'ספורט 5',source:'https://playbyplay.sport5.co.il/?FLNum=16&GameID=150291',kind:'סיכום משחק'}
+  ],
+  mta:[
+    {title:'נפתחה מכירת הכרטיסים למשחק מול מכבי חיפה',body:'מכבי תל אביב פרסמה את פרטי מכירת הכרטיסים למשחק החוץ בסמי עופר במסגרת המחזור ה-15. המועדון פירט את מועדי הרכישה, מחירי הכרטיסים והיציע שיוקצה לאוהדים.',date:'17.12.2026',sourceName:'האתר הרשמי של מכבי תל אביב',source:'https://www.maccabi-tlv.co.il/2026/12/מכירת-הכרטיסים-למשחק-מול-מכבי-חיפה-18/',kind:'כרטיסים'},
+    {title:'מכבי תל אביב נערכת לחיזוק בחלון ינואר',body:'לפי הדיווח, הצוות המקצועי בחן את העמדות שבהן הקבוצה עשויה להתחזק בינואר וגם שחקנים שעשויים לעזוב כדי לפנות מקום בסגל.',date:'16.12.2026',sourceName:'ספורט 5',source:'https://m.sport5.co.il/articles.aspx?FolderID=64&docID=573570',kind:'חלון העברות'}
+  ],
+  tiberias:[
+    {title:'אלון זיו: עברנו שבוע לא שקט ויצאנו מחוזקים',body:'עירוני טבריה הודיעה כי הועברו הפרשי השכר לשחקנים ולאנשי הצוות והושגו הסדרים מול הרשויות. המאמן אלון זיו אמר שהקבוצה הצליחה להתמקד בהכנות לקריית שמונה למרות השבוע הסוער.',date:'17.12.2026',sourceName:'ישראל ספורט',source:'https://isport.co.il/אלון-זיו-סיפר-עברנו-שבוע-לא-שקט-בסוף-יצ/',kind:'עדכון מועדון'},
+    {title:'שחקני טבריה הכריזו על סכסוך עבודה',body:'ארגון השחקנים הודיע על סכסוך עבודה בעקבות אי תשלום מלוא שכר נובמבר וזכויות נוספות. לאחר מכן דווח על צעדים שנועדו להסדיר את התשלומים ולייצב את פעילות המועדון.',date:'15.12.2026',sourceName:'ספורט 5',source:'https://m.sport5.co.il/articles.aspx?FolderID=64&docID=573473',kind:'חדשות המועדון'}
+  ],
+  ksh:[
+    {title:'קריית שמונה מתוסכלת: חייבים להיות מרוכזים יותר',body:'אחרי עוד תיקו והחמצות, במועדון הבינו שיש צורך לשפר את החלק ההתקפי ושקלו לצרף חלוץ בינואר. הקבוצה חיפשה להפוך את היכולת למצבור נקודות במאבקי התחתית.',date:'13.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879314',kind:'סגל ורכש'},
+    {title:'קריית שמונה ומכבי פתח תקווה נפרדו ב-0:0',body:'קריית שמונה הייתה עדיפה והגיעה למצבים, אך לא הצליחה לכבוש גם לאחר ששיחקה מול עשרה שחקנים. הקבוצה סיימה משחק נוסף ללא ניצחון ונשארה באזור התחתית.',date:'12.12.2026',sourceName:'וואלה ספורט',source:'https://sports.walla.co.il/item/3879208',kind:'סיכום משחק'}
+  ]
+};
+function newsCard(n,c){return `<article class="news-card"><div class="news-art" style="--n1:${c.c1};--n2:${c.c2}"><div class="news-crest">${crest(c,58)}</div><span>${esc(c.short)}</span><small class="news-art-label">סמל המועדון</small></div><div class="news-copy"><div class="news-meta"><span class="news-kind">${esc(n.kind||'חדשות')}</span><time>${esc(n.date||'')}</time></div><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><div class="news-foot"><span>${esc(n.sourceName||'מקור חיצוני')}</span><a href="${esc(n.source)}" target="_blank" rel="noopener noreferrer">לכתבה המקורית ↗</a></div></div></article>`}
+function vHome(){const c=C(),nx=nextM(c),lm=lastM(c),fs=clubFixtures(c.id);
+  return `<section class="hero"><div class="logo"><span class="ball"></span>MATCH<b>DAY</b></div><p>Your Club. Your Fans. Your Game.</p><div style="font-size:18px;font-weight:800;margin-top:8px">${crest({short:c.short,c1:c.c1,c2:c.c2},58)}<div>${esc(c.name)}</div></div><div class="muted" style="color:#dce7ff;margin-top:5px">${esc(c.stadium||'')}</div></section>
+  <h2>המשחקים הקרובים של ${esc(c.name)}</h2>${fs.length?fs.map(f=>fixtureCard(f,c.id)).join(''):`<div class="card muted">אין משחקים עתידיים בלוח שהוזן.</div>`}<button class="btn ghost sm" data-a="go" data-v="fixtures" style="margin-top:8px">לכל משחקי הליגה ←</button>
+  ${lm?`<h2>המשחק האחרון</h2>${matchCard(lm,c,1)}`:''}
+  ${c.plan==='premium'&&c.sponsor.name?`<div class="spons"><div class="muted">בחסות</div><h3>${esc(c.sponsor.name)}</h3><div>${esc(c.sponsor.text)}</div>${/^https?:\/\//.test(c.sponsor.url)?`<a href="${esc(c.sponsor.url)}" target="_blank" rel="noopener" class="btn sm" style="margin-top:8px">לפרטים</a>`:''}</div>`:''}
+  <div class="grid" style="margin-top:16px"><button class="card" data-a="go" data-v="fixtures" style="text-align:right"><b>📅 לוח המשחקים הקרובים</b><span class="muted">כל המשחקים של 14 הקבוצות</span></button><button class="card" data-a="go" data-v="league" style="text-align:right"><b>🏆 טבלת ליגת העל</b><span class="muted">הטבלה המעודכנת ל־17.12.2026</span></button><button class="card" data-a="go" data-v="community" style="text-align:right"><b>💬 קהילת האוהדים</b><span class="muted">שיחות, פוסטים ותגובות</span></button></div>
+  <div class="news-heading"><div><h2>חדשות ועדכונים · ${esc(c.name)}</h2><p class="muted" style="margin:-4px 0 10px">תקצירים מקוריים של MATCHDAY על בסיס דיווחים שפורסמו. לחצו כדי לקרוא את הכתבה המלאה באתר המקור.</p></div><span class="news-count">${(EDITORIAL_NEWS[c.id]||[]).length} כתבות</span></div><div class="news-grid">${(EDITORIAL_NEWS[c.id]||[]).map(n=>newsCard(n,c)).join('')}${(c.news||[]).filter(n=>!['השבוע במועדון','עדכון סגל'].includes(n.title)).map(n=>`<div class="card"><h3>${esc(n.title)}</h3><p class="muted" style="margin-top:4px">${esc(n.body)}</p><div class="muted" style="font-size:12px;margin-top:8px">עדכון מועדון${n.source?' · <a href="'+esc(n.source)+'" target="_blank" rel="noopener">מקור העדכון</a>':''}</div></div>`).join('')}</div>`}
+
+const EV={goal:'⚽',yellow:'🟨',red:'🟥',sub:'🔁'};
+function vMatch(){const c=C(),m=curM(c);if(!m)return `<div class="card muted">אין משחקים למועדון.</div>`;S.mid=m.id;const [h,a]=teams(m,c);
+  const tabs={events:'אירועים',lineup:'הרכבים',stats:'סטטיסטיקות',players:'שחקני המשחק'};let body='';
+  if(S.mt==='events'){const ev=[...m.events].sort((x,y)=>y.min-x.min);body=ev.length?ev.map(e=>`<div class="row"><span class="min">${e.min}'</span><span style="font-size:20px">${EV[e.type]}</span><span class="grow">${esc(e.text)}</span><span class="muted">${esc((e.team==='h'?h:a).name)}</span></div>`).join(''):`<p class="muted">עדיין אין אירועים במשחק.</p>`}
+  if(S.mt==='lineup'){const L=c.players.filter(p=>m.lineup.includes(p.id));body=L.length?`<h3>${esc(c.name)}</h3>`+L.map(p=>`<div class="row"><b class="min">${p.num}</b><span class="grow">${esc(p.name)}</span><span class="pill">${p.pos}</span></div>`).join('')+`<p class="muted" style="margin-top:10px">הרכב היריבה אינו מנוהל באבטיפוס זה.</p>`:`<p class="muted">ההרכב טרם פורסם.</p>`}
+  if(S.mt==='stats'){const rows=[['poss','אחוזי החזקה'],['shots','בעיטות'],['on','למסגרת'],['corners','קרנות'],['fouls','עבירות']];body=rows.map(([k,l])=>{const [x,y]=m.stats[k],t=(x+y)||1;return `<div class="stat"><div class="h"><b>${x}</b><span class="muted">${l}</span><b>${y}</b></div><div style="display:flex;gap:4px"><div class="bar" style="flex:1;transform:scaleX(-1)"><i style="width:${x/t*100}%"></i></div><div class="bar" style="flex:1"><i style="width:${y/t*100}%;background:#8aa0c8"></i></div></div></div>`}).join('')}
+  if(S.mt==='players'){const L=c.players.filter(p=>m.lineup.includes(p.id)),mom=c.mom[m.id]||{};body=L.length?L.map(p=>{const ev=m.events.filter(e=>(e.text||'').includes(p.name)&&e.type!=='sub').map(e=>EV[e.type]).join('');return `<div class="row"><b class="min">${p.num}</b><span class="grow">${esc(p.name)} ${ev}</span><span class="pill">${mom[p.id]||0} הצבעות</span></div>`}).join('')+`<div style="margin-top:12px"><button class="btn" data-a="fans" data-t="mom">להצבעה לשחקן המצטיין</button></div>`:`<p class="muted">ההרכב טרם פורסם.</p>`}
+  return `<div class="tabs">${c.matches.map(x=>`<button class="${x.id===m.id?'on':''}" data-a="match" data-id="${x.id}">${esc(teams(x,c)[0].name)} – ${esc(teams(x,c)[1].name)}</button>`).join('')}</div>
+  <div class="card" style="background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff"><div class="teams"><div class="team">${crest(h,64)}${esc(h.name)}</div><div class="mid">${m.status==='upcoming'?'<div class="big">VS</div>':`<div class="score"><b>${m.hs}</b><i>:</i><b>${m.as}</b></div>`}${badge(m)}</div><div class="team">${crest(a,64)}${esc(a.name)}</div></div><div style="text-align:center;opacity:.75;margin-top:10px;font-size:14px">${fmt(m.date)}</div></div>
+  <div class="tabs">${Object.entries(tabs).map(([k,v])=>`<button class="${S.mt===k?'on':''}" data-a="mt" data-t="${k}">${v}</button>`).join('')}</div><div class="card">${body}</div>`}
+
+function bars(list,total,mine){return list.map(([label,v,id])=>`<div style="margin-bottom:10px"><div class="o" style="display:flex;justify-content:space-between"><span>${esc(label)}${mine===id?' ✓':''}</span><b>${total?Math.round(v/total*100):0}% · ${v}</b></div><div class="bar"><i style="width:${total?v/total*100:0}%"></i></div></div>`).join('')}
+function vFans(){const c=C(),m=curM(c),me=DB.me,tabs={mom:'שחקן מצטיין',pred:'ניחוש תוצאה',polls:'סקרים',rank:'דירוג אוהדים'};let body='';
+  const mk=m?key(m.id):'';
+  if(S.ft==='mom'&&m){const cand=c.players.filter(p=>m.lineup.includes(p.id)),list=cand.length?cand:c.players,votes=c.mom[m.id]||{},mine=me.mom[mk],voted=!!mine,open=m.status!=='upcoming';
+    body=`<p class="muted" style="margin-bottom:12px">משחק: ${esc(teams(m,c)[0].name)} – ${esc(teams(m,c)[1].name)}. ${open?'':'ההצבעה נפתחת כשהמשחק מתחיל.'}</p>`+((voted||S.showMom)?bars(list.map(p=>[p.name,votes[p.id]||0,p.id]),sum(votes),mine)+(voted?`<p class="muted">הצבעת. תודה! (+5 נקודות)</p>`:`<button class="btn ghost sm" data-a="momhide">חזרה להצבעה</button>`):list.map(p=>`<button class="opt" data-a="mom" data-id="${p.id}" ${open?'':'disabled'}>${p.num}. ${esc(p.name)} <span class="pill">${p.pos}</span></button>`).join('')+`<button class="btn ghost sm" data-a="momshow">הצג תוצאות</button>`)}
+  if(S.ft==='pred'&&m){const P=c.preds[m.id]||[],my=me.pred[mk],[h,a]=teams(m,c),dist={H:0,D:0,A:0};P.forEach(p=>dist[outcome(p.h,p.a)]++);
+    body=`<form data-f="pred"><div class="teams"><div class="team">${crest(h,40)}${esc(h.name)}<input type="number" name="h" min="0" max="20" value="${my?my.h:0}" ${m.status!=='upcoming'?'disabled':''}></div><div class="big">:</div><div class="team">${crest(a,40)}${esc(a.name)}<input type="number" name="a" min="0" max="20" value="${my?my.a:0}" ${m.status!=='upcoming'?'disabled':''}></div></div><div style="text-align:center;margin-top:12px"><button class="btn" ${m.status!=='upcoming'?'disabled':''}>${my?'עדכון ניחוש':'שליחת ניחוש'}</button></div></form><p class="muted" style="margin:10px 0">${m.status!=='upcoming'?'הניחושים נסגרו עם תחילת המשחק. ':''}ניחוש נכון של הכיוון: +10 נקודות, תוצאה מדויקת: +30 (מחושב כשמנהל המועדון מסיים את המשחק).</p><h3>מה האוהדים חושבים (${P.length} ניחושים)</h3><div style="margin-top:10px">${bars([[h.name+' מנצחת',dist.H],['תיקו',dist.D],[a.name+' מנצחת',dist.A]],P.length)}</div>`}
+  if(S.ft==='polls')body=c.polls.length?c.polls.map(p=>{const t=p.opts.reduce((x,o)=>x+o.v,0),mine=me.poll[key(p.id)],show=mine!=null||p.closed;return `<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:10px">${esc(p.q)} ${p.closed?'<span class="badge">סגור</span>':''}</h3>${p.opts.map((o,i)=>`<button class="opt ${mine===i?'mine':''}" ${show?'disabled':''} data-a="poll" data-id="${p.id}" data-i="${i}"><div class="o"><span>${esc(o.t)}${mine===i?' ✓':''}</span>${show?`<b>${t?Math.round(o.v/t*100):0}%</b>`:''}</div>${show?`<div class="bar"><i style="width:${t?o.v/t*100:0}%"></i></div>`:''}</button>`).join('')}<div class="muted" style="font-size:13px">${t} הצבעות${show?'':' · התוצאות יוצגו אחרי ההצבעה'}</div></div>`}).join(''):`<p class="muted">אין סקרים פעילים כרגע.</p>`;
+  if(S.ft==='rank'){const list=[...c.fans,{name:me.name,pts:me.pts[S.club]||0,me:1}].sort((a,b)=>b.pts-a.pts);body=`<label>השם שלך בדירוג</label><div style="display:flex;gap:8px"><input id="nm" value="${esc(me.name)}" maxlength="24"><button class="btn" data-a="rename">שמירה</button></div><div style="margin-top:12px">${list.map((f,i)=>`<div class="row"><b class="min">${i+1}</b><span class="grow" style="${f.me?'font-weight:700':''}">${esc(f.name)} ${f.me?'(אתה)':''} ${f.demo?'<span class="pill">דמו</span>':''}</span><b>${f.pts}</b></div>`).join('')}</div><p class="muted" style="margin-top:8px">נקודות: הצבעה לשחקן +5 · סקר +3 · ניחוש +10/+30. הדירוג מקומי לדפדפן זה.</p>`}
+  const sel=['mom','pred'].includes(S.ft)&&m?`<div class="tabs">${c.matches.map(x=>`<button class="${x.id===m.id?'on':''}" data-a="selm" data-id="${x.id}">${esc(x.opp)}</button>`).join('')}</div>`:'';
+  return `<h2 style="margin-top:6px">מתחם האוהדים</h2><div class="tabs">${Object.entries(tabs).map(([k,v])=>`<button class="${S.ft===k?'on':''}" data-a="ft" data-t="${k}">${v}</button>`).join('')}</div>${sel}<div class="card">${body||'<p class="muted">אין משחק זמין.</p>'}</div>`}
+
+function leagueStats(){const rows=Object.values(DB.clubs).map(c=>({club:c,mp:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})),by=Object.fromEntries(rows.map(x=>[x.club.id,x]));
+  Object.values(DB.clubs).forEach(c=>(c.matches||[]).forEach(m=>{if(m.status!=='finished'||!m.oppId||!by[m.oppId])return;const homeId=m.home?c.id:m.oppId,awayId=m.home?m.oppId:c.id,home=by[homeId],away=by[awayId];if(!home||!away)return;home.mp++;away.mp++;home.gf+=m.hs;home.ga+=m.as;away.gf+=m.as;away.ga+=m.hs;if(m.hs>m.as){home.w++;home.pts+=3;away.l++}else if(m.hs<m.as){away.w++;away.pts+=3;home.l++}else{home.d++;away.d++;home.pts++;away.pts++}}));
+  return rows.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.club.name.localeCompare(b.club.name,'he'));
+}
+function vLeague(){const rows=OFFICIAL_STANDINGS;return `<h2 style="margin-top:6px">ליגת העל · עונת 2026/27</h2><p class="muted">טבלה לפי נתוני 365Scores, נכון ל־17 בדצמבר 2026. 14 מחזורים.</p><div class="card" style="overflow-x:auto;margin-top:12px"><table class="league-table"><thead><tr><th>#</th><th>קבוצה</th><th>מש׳</th><th>נצ׳</th><th>תיקו</th><th>הפ׳</th><th>זכות:חובה</th><th>הפרש</th><th>נק׳</th></tr></thead><tbody>${rows.map((r,i)=>{const c=DB.clubs[r.id];return `<tr class="${r.id===S.club?'selected-team-row':''}"><td><b>${i+1}</b></td><td><button data-a="club" data-id="${r.id}" class="teamline" style="font-weight:700">${crest({short:c.short,c1:c.c1,c2:c.c2},26)}${esc(c.name)}</button></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}:${r.ga}</td><td>${r.gd>0?'+':''}${r.gd}</td><td><b>${r.pts}</b></td></tr>`}).join('')}</tbody></table><p class="muted" style="font-size:12px;margin-top:10px">הנקודות כוללות את הפחתות הנקודות שמופיעות בטבלת 365Scores.</p></div><p class="muted" style="font-size:11px;margin:8px 0">סמלי המועדונים מוצגים לצורכי זיהוי; הזכויות בסמלים שייכות למועדונים ולבעלי הזכויות.</p><h2>בחירת מועדון</h2><div class="grid">${rows.map((r,i)=>{const c=DB.clubs[r.id];return `<button class="card" data-a="club" data-id="${r.id}" style="text-align:right;display:flex;align-items:center;gap:12px"><b class="min">${i+1}</b>${crest({short:c.short,c1:c.c1,c2:c.c2},34)}<span><b>${esc(c.name)}</b><small class="muted" style="display:block">${esc(c.stadium||'')}</small></span><span style="margin-inline-start:auto;color:var(--blue)">כניסה ←</span></button>`}).join('')}</div>`}
+function vCommunity(){const me=DB.me,posts=[...DB.community].sort((a,b)=>b.date-a.date);return `<h2 style="margin-top:6px">קהילת האוהדים</h2><p class="muted">הקול של האוהדים. בחרו מועדון, שתפו דעה והגיבו.</p><div class="card"><label>המועדון שלך</label><select id="communityTeam" onchange="setCommunityTeam(this.value)">${orderedClubs().map(c=>`<option value="${c.id}" ${me.team===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><form data-f="post" style="margin-top:10px"><label>מה קורה אצלכם ביציע?</label><textarea name="body" rows="3" maxlength="500" required placeholder="שתפו את האוהדים... "></textarea><button class="btn" style="margin-top:10px">פרסום פוסט</button></form></div>${posts.length?posts.map(p=>{const c=DB.clubs[p.club]||DB.clubs[me.team],liked=(p.likes||[]).includes(me.name);return `<article class="post"><div class="posthead"><div class="avatar">${esc((p.author||me.name).slice(0,1))}</div><div style="flex:1"><b>${esc(p.author)}</b><div class="muted" style="font-size:12px">${esc(c.name)} · ${fmt(p.date)}</div></div></div><p style="margin-top:12px;white-space:pre-wrap">${esc(p.body)}</p><div class="postactions"><button data-a="like" data-id="${p.id}">${liked?'♥':'♡'} ${p.likes?.length||0} לייקים</button><button data-a="comments" data-id="${p.id}">💬 ${p.comments?.length||0} תגובות</button></div>${(p.comments||[]).map(x=>`<div class="comment"><b>${esc(x.author)}:</b> ${esc(x.body)}</div>`).join('')}<form data-f="comment" data-id="${p.id}" style="display:flex;gap:8px;margin-top:10px"><input name="body" maxlength="250" required placeholder="כתיבת תגובה"><button class="btn sm">שליחה</button></form></article>`}).join(''):`<div class="card empty-state">עדיין אין פוסטים. היו הראשונים לפתוח דיון בקהילה!</div>`}`}
+function vProfile(){const me=DB.me,c=DB.clubs[me.team]||C();return `<h2 style="margin-top:6px">הפרופיל שלי</h2><div class="card"><div class="profilebox"><div class="avatar">${esc((me.name||'א').slice(0,1))}</div><div><b>${esc(me.name)}</b><div class="muted">אוהד/ת ${esc(c.name)}</div><div class="pill">${me.pts[me.team]||0} נקודות אוהד</div></div></div><form data-f="profile" style="margin-top:16px"><label>שם לתצוגה</label><input name="name" maxlength="24" value="${esc(me.name)}" required><label>קבוצה אהובה</label><select name="team">${orderedClubs().map(x=>`<option value="${x.id}" ${x.id===me.team?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn" style="margin-top:12px">שמירת פרופיל</button></form><p class="muted" style="margin-top:12px">הפרופיל נשמר כרגע במכשיר ובדפדפן הזה בלבד. התחברות וסנכרון בין משתמשים ידרשו שרת ומערכת משתמשים מאובטחת.</p></div>`}
+function setCommunityTeam(id){if(DB.clubs[id]){DB.me.team=id;persist();render()}}
+
+function embed(url){let m=url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);if(m)return {k:'iframe',src:'https://www.youtube.com/embed/'+m[1]};if(/\.(mp4|webm)(\?|$)/i.test(url))return {k:'video',src:url};return {k:'link',src:url}}
+const MT={photo:'תמונות',highlight:'סרטוני שערים ותקצירים',interview:'ראיונות',vertical:'סרטונים אנכיים'};
+function vMedia(){const c=C(),f=S.mf||'all',L=c.media.filter(x=>f==='all'||x.type===f);
+  return `<h2 style="margin-top:6px">אולפן המדיה</h2><div class="tabs"><button class="${f==='all'?'on':''}" data-a="mf" data-t="all">הכול</button>${Object.entries(MT).map(([k,v])=>`<button class="${f===k?'on':''}" data-a="mf" data-t="${k}">${v}</button>`).join('')}</div>${L.length?`<div class="media">${L.map(x=>`<div class="mi ${x.type==='vertical'?'v':''}" data-a="open" data-id="${x.id}" tabindex="0">${x.type==='photo'?`<img src="${esc(x.url)}" alt="${esc(x.title)}" loading="lazy">`:`<div class="play">▶</div>`}<div class="cap">${esc(x.title)}</div></div>`).join('')}</div>`:`<div class="card muted">אין עדיין תוכן בקטגוריה הזו. מנהל המועדון יכול להוסיף קישורי וידאו או תמונות מלוח הניהול.</div>`}`}
+
+/* ---- ניהול ---- */
+const AT={matches:'משחקים',players:'שחקנים',media:'מדיה',polls:'סקרים',news:'חדשות וחסות',data:'נתוני אוהדים',plan:'מסלול'};
+function vAdmin(){if(!S.admin)return `<div class="card" style="max-width:380px;margin:30px auto"><h3>כניסה לניהול המועדון</h3><p class="muted">באבטיפוס אין התחברות אמיתית. קוד הדגמה: ${ADMIN_PIN}</p><form data-f="login"><label>קוד גישה</label><input name="pin" type="password" inputmode="numeric" autocomplete="off"><button class="btn" style="margin-top:12px">כניסה</button></form></div>`;
+  const c=C();let body='';const A=S.at;
+  if(A==='matches'){const m=findM(c,S.am)||c.matches.slice().sort((a,b)=>b.date-a.date)[0];if(m)S.am=m.id;const [h,a]=m?teams(m,c):[];
+    body=`<form data-f="addMatch" class="card"><h3>משחק חדש</h3><div class="f2"><div><label>יריבה</label><select name="oppId" required>${Object.values(DB.clubs).filter(x=>x.id!==c.id).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div><div><label>מועד</label><input type="datetime-local" name="date" required></div></div><label>מיקום</label><select name="home"><option value="1">בית</option><option value="0">חוץ</option></select><button class="btn" style="margin-top:10px">הוספת משחק</button></form>`;
+    if(m)body+=`<div class="tabs" style="margin-top:16px">${c.matches.map(x=>`<button class="${x.id===m.id?'on':''}" data-a="am" data-id="${x.id}">${esc(x.opp)}</button>`).join('')}</div>
+    <div class="card"><h3>${esc(h.name)} ${m.hs}:${m.as} ${esc(a.name)} ${badge(m)}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <button class="btn sm" data-a="st" data-s="live" ${m.status==='live'?'disabled':''}>▶ התחלת משחק</button><button class="btn ghost sm" data-a="clk" ${m.status!=='live'?'disabled':''}>${m.clock.run?'⏸ עצירת שעון':'⏵ המשך שעון'}</button><button class="btn ghost sm" data-a="st" data-s="finished" ${m.status==='finished'?'disabled':''}>🏁 סיום משחק</button><button class="btn ghost sm" data-a="st" data-s="upcoming">↺ החזרה לטרם החל</button><button class="btn red sm" data-a="delM">מחיקת משחק</button></div>
+    <form data-f="setScore"><div class="f2"><div><label>שערי ${esc(h.name)}</label><input type="number" name="hs" min="0" value="${m.hs}"></div><div><label>שערי ${esc(a.name)}</label><input type="number" name="as" min="0" value="${m.as}"></div></div><div class="f2"><div><label>דקה נוכחית</label><input type="number" name="min" min="0" max="130" value="${minute(m)}"></div><div style="align-self:end"><button class="btn ghost" style="width:100%">עדכון תוצאה ודקה</button></div></div></form></div>
+    <form data-f="addEv" class="card" style="margin-top:12px"><h3>הוספת אירוע</h3><datalist id="pl">${c.players.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist><div class="f2"><div><label>דקה</label><input type="number" name="min" min="0" max="130" value="${minute(m)}" required></div><div><label>סוג</label><select name="type"><option value="goal">שער (מעדכן תוצאה)</option><option value="yellow">כרטיס צהוב</option><option value="red">כרטיס אדום</option><option value="sub">חילוף</option></select></div></div><div class="f2"><div><label>קבוצה</label><select name="team"><option value="h">${esc(h.name)}</option><option value="a">${esc(a.name)}</option></select></div><div><label>שחקן / פירוט</label><input name="text" list="pl" required></div></div><button class="btn" style="margin-top:10px">הוספה</button>${m.events.map(e=>`<div class="row"><span class="min">${e.min}'</span><span>${EV[e.type]}</span><span class="grow">${esc(e.text)}</span><button type="button" class="btn red sm" data-a="delEv" data-id="${e.id}">מחיקה</button></div>`).join('')}</form>
+    <form data-f="lineup" class="card" style="margin-top:12px"><h3>הרכב המועדון</h3><div style="columns:2">${c.players.map(p=>`<label style="margin:2px;color:var(--ink)"><input type="checkbox" style="width:auto" name="p" value="${p.id}" ${m.lineup.includes(p.id)?'checked':''}> ${p.num}. ${esc(p.name)}</label>`).join('')}</div><button class="btn ghost" style="margin-top:10px">שמירת הרכב</button></form>
+    <form data-f="stats" class="card" style="margin-top:12px"><h3>סטטיסטיקות</h3>${[['poss','החזקה %'],['shots','בעיטות'],['on','למסגרת'],['corners','קרנות'],['fouls','עבירות']].map(([k,l])=>`<div class="f2"><div><label>${l} – ${esc(h.name)}</label><input type="number" min="0" name="${k}0" value="${m.stats[k][0]}"></div><div><label>${l} – ${esc(a.name)}</label><input type="number" min="0" name="${k}1" value="${m.stats[k][1]}"></div></div>`).join('')}<button class="btn ghost" style="margin-top:10px">שמירת נתונים</button></form>`}
+  if(A==='players')body=`<form data-f="addPl" class="card"><h3>שחקן חדש</h3><div class="f2"><div><label>שם</label><input name="name" required></div><div><label>מספר</label><input type="number" name="num" min="1" max="99" required></div></div><label>עמדה</label><select name="pos"><option>GK</option><option>DF</option><option>MF</option><option>FW</option></select><button class="btn" style="margin-top:10px">הוספה</button></form><div class="card" style="margin-top:12px">${c.players.map(p=>`<div class="row"><b class="min">${p.num}</b><span class="grow">${esc(p.name)}</span><span class="pill">${p.pos}</span><button class="btn red sm" data-a="delPl" data-id="${p.id}">מחיקה</button></div>`).join('')||'<p class="muted">אין שחקנים.</p>'}</div>`;
+  if(A==='media')body=`<form data-f="addMedia" class="card"><h3>הוספת מדיה</h3><label>סוג</label><select name="type"><option value="photo">תמונה</option><option value="highlight">שער / תקציר</option><option value="interview">ראיון</option><option value="vertical" ${prem()?'':'disabled'}>סרטון אנכי (פרימיום)</option></select><label>כותרת</label><input name="title" required><label>קישור (YouTube, קובץ mp4, או כתובת תמונה)</label><input name="url" placeholder="https://…"><label>או העלאת תמונה מהמחשב</label><input type="file" name="file" accept="image/*"><button class="btn" style="margin-top:10px">הוספה</button><p class="muted" style="margin-top:8px">תמונות שמועלות נשמרות בדפדפן בלבד ומכווצות. סרטונים נתמכים רק כקישור חיצוני.</p></form><div class="card" style="margin-top:12px">${c.media.map(x=>`<div class="row"><span class="pill">${MT[x.type]}</span><span class="grow">${esc(x.title)}</span><button class="btn red sm" data-a="delMedia" data-id="${x.id}">מחיקה</button></div>`).join('')||'<p class="muted">אין מדיה.</p>'}</div>`;
+  if(A==='polls')body=`<form data-f="addPoll" class="card"><h3>סקר חדש</h3><label>שאלה</label><input name="q" required><label>אפשרויות (שורה לכל אפשרות, 2–6)</label><textarea name="opts" rows="4" required></textarea><button class="btn" style="margin-top:10px">פרסום סקר</button></form><div class="card" style="margin-top:12px">${c.polls.map(p=>`<div class="row"><span class="grow">${esc(p.q)} <span class="muted">(${p.opts.reduce((x,o)=>x+o.v,0)} הצבעות)</span></span><button class="btn ghost sm" data-a="togPoll" data-id="${p.id}">${p.closed?'פתיחה':'סגירה'}</button><button class="btn red sm" data-a="delPoll" data-id="${p.id}">מחיקה</button></div>`).join('')||'<p class="muted">אין סקרים.</p>'}</div>`;
+  if(A==='news')body=`<form data-f="addNews" class="card"><h3>עדכון חדש</h3><label>כותרת</label><input name="title" required><label>תוכן</label><textarea name="body" rows="3" required></textarea><label>קישור למקור רשמי (מומלץ)</label><input name="source" type="url" placeholder="https://..."><button class="btn" style="margin-top:10px">פרסום</button></form><div class="card" style="margin-top:12px">${c.news.map(n=>`<div class="row"><span class="grow">${esc(n.title)}</span><button class="btn red sm" data-a="delNews" data-id="${n.id}">מחיקה</button></div>`).join('')||'<p class="muted">אין עדכונים.</p>'}</div>
+    <div class="card" style="margin-top:12px"><h3>שטח פרסום לספונסר</h3>${prem()?`<form data-f="sponsor"><label>שם הספונסר</label><input name="name" value="${esc(c.sponsor.name)}"><label>מסר</label><input name="text" value="${esc(c.sponsor.text)}"><label>קישור (https://…)</label><input name="url" value="${esc(c.sponsor.url)}"><button class="btn" style="margin-top:10px">שמירה</button></form>`:`<div class="lock">🔒 שטח הפרסום זמין במסלול פרימיום.</div>`}</div>`;
+  if(A==='data'){const mom=Object.values(c.mom),pv=c.polls.reduce((x,p)=>x+p.opts.reduce((y,o)=>y+o.v,0),0),pr=Object.values(c.preds).reduce((x,p)=>x+p.length,0);
+    const all={};Object.values(c.mom).forEach(o=>Object.entries(o).forEach(([k,v])=>all[k]=(all[k]||0)+v));const top=Object.entries(all).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    body=`<div class="grid"><div class="card"><div class="big">${mom.reduce((x,o)=>x+sum(o),0)}</div><div class="muted">הצבעות לשחקן מצטיין</div></div><div class="card"><div class="big">${pv}</div><div class="muted">הצבעות בסקרים</div></div><div class="card"><div class="big">${pr}</div><div class="muted">ניחושי תוצאה</div></div><div class="card"><div class="big">${c.fans.length+1}</div><div class="muted">אוהדים בדירוג</div></div></div><div class="card" style="margin-top:12px"><h3>שחקנים מובילים בהצבעות</h3><div style="margin-top:10px">${top.length?bars(top.map(([id,v])=>[(c.players.find(p=>p.id===id)||{name:'שחקן שנמחק'}).name,v,id]),top.reduce((x,t)=>x+t[1],0)):'<p class="muted">אין עדיין הצבעות.</p>'}</div></div><div style="margin-top:12px">${prem()?`<button class="btn" data-a="csv">ייצוא נתונים ל-CSV</button>`:`<div class="lock">🔒 ייצוא נתונים זמין במסלול פרימיום.</div>`}</div><p class="muted" style="margin-top:10px">הנתונים כוללים הצבעות הדגמה ואת פעולות הדפדפן הזה בלבד.</p>`}
+  if(A==='plan')body=`<p class="muted" style="margin-bottom:10px">המסלול הנוכחי של ${esc(c.name)}: <b>${prem()?'פרימיום':'בסיסי'}</b>. המעבר כאן הוא להדגמת הגבלות בלבד – אין תשלום או חיוב.</p><div class="plans"><div class="card ${!prem()?'cur':''}"><h3>בסיסי</h3><p class="muted">מרכז משחק, הצבעות, סקרים, דירוג, גלריה ומדיה בקישורים.</p><button class="btn ghost sm" data-a="plan" data-p="basic" style="margin-top:10px">הדגמת מסלול בסיסי</button></div><div class="card ${prem()?'cur':''}"><h3>פרימיום</h3><p class="muted">הכול בבסיסי + שטח ספונסר, סרטונים אנכיים וייצוא נתוני מעורבות.</p><button class="btn sm" data-a="plan" data-p="premium" style="margin-top:10px">הדגמת מסלול פרימיום</button></div><div class="card"><h3>חבילת מדיה ועריכה</h3><p class="muted">תוספת: עריכת תקצירים וסרטונים אנכיים על ידי צוות MATCHDAY.</p><button class="btn ghost sm" data-a="quote" style="margin-top:10px">בקשת הצעת מחיר</button></div></div>`;
+  return `<h2 style="margin-top:6px">ניהול – ${esc(c.name)}</h2><div class="tabs">${Object.entries(AT).map(([k,v])=>`<button class="${A===k?'on':''}" data-a="at" data-t="${k}">${v}</button>`).join('')}<button data-a="logout">יציאה</button></div>${body}<div style="margin-top:20px"><button class="btn red sm" data-a="reset">איפוס נתוני הדגמה</button></div>`}
+
+/* ================= 5. רינדור ================= */
+const VIEWS={home:['בית','🏠',vHome],fixtures:['לוח משחקים','📅',vFixtures],league:['ליגה','🏆',vLeague],match:['משחקים','⚽',vMatch],fans:['אוהדים','🗳',vFans],community:['קהילה','💬',vCommunity],media:['מדיה','🎬',vMedia],profile:['פרופיל','👤',vProfile],admin:['ניהול','⚙',vAdmin]};
+function render(anim){const c=C(),r=document.documentElement.style;r.setProperty('--c1',c.c1);r.setProperty('--c2',c.c2);
+  $('#clubbtn').innerHTML='⇄ החלפת קבוצה'; $('#clubbtn').title='הקבוצה הנוכחית: '+c.name;
+  const nav=Object.entries(VIEWS).map(([k,v])=>[k,v]);
+  $('#nav').innerHTML=nav.map(([k,v])=>`<button class="${S.view===k?'on':''}" data-a="go" data-v="${k}">${v[0]}</button>`).join('');
+  $('#bnav').innerHTML=nav.map(([k,v])=>`<button class="${S.view===k?'on':''}" data-a="go" data-v="${k}"><span>${v[1]}</span>${v[0]}</button>`).join('');
+  const app=$('#app');app.innerHTML=VIEWS[S.view][2]();if(anim){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}}
+function go(v,t){S.view=v;if(t)Object.assign(S,t);render(1);scrollTo(0,0)}
+
+/* ================= 6. פעולות (כפתורים) ================= */
+const ACT={
+ go:d=>go(d.v),
+ club:d=>{const chosen=DB.clubs[d.id];if(!chosen)return;S.club=d.id;S.mid=null;S.am=null;DB.me.team=d.id;persist();closeModal();go('home',{});toast('נכנסת לעמוד '+chosen.name)},
+ pick:()=>openModal(`<h3>החלפת קבוצה</h3><p class="muted">בחר קבוצה מהרשימה המסודרת לפי טבלת הליגה. הבחירה תפתח מיד את עמוד הקבוצה.</p><div style="margin-top:12px">${orderedClubs().map((k,i)=>`<button class="opt" data-a="club" data-id="${k.id}" style="display:flex;align-items:center;gap:10px"><b class="min">${i+1}</b>${crest({short:k.short,c1:k.c1,c2:k.c2},34)}${esc(k.name)}${k.id===S.club?'<span class="pill">הקבוצה שלי</span>':''}</button>`).join('')}</div>`),
+ match:d=>go('match',{mid:d.id,mt:'events'}),
+ mt:d=>{S.mt=d.t;render()},
+ fans:d=>go('fans',{ft:d.t||'mom'}),
+ ft:d=>{S.ft=d.t;render()},
+ selm:d=>{S.mid=d.id;S.showMom=false;render()},
+ momshow:()=>{S.showMom=true;render()},momhide:()=>{S.showMom=false;render()},
+ mom:d=>{const c=C(),m=curM(c),k=key(m.id);if(DB.me.mom[k])return;DB.me.mom[k]=d.id;c.mom[m.id]=c.mom[m.id]||{};c.mom[m.id][d.id]=(c.mom[m.id][d.id]||0)+1;addPts(5);persist();render();toast('ההצבעה נקלטה +5 נקודות')},
+ poll:d=>{const c=C(),p=c.polls.find(x=>x.id===d.id),k=key(p.id);if(p.closed||DB.me.poll[k]!=null)return;p.opts[+d.i].v++;DB.me.poll[k]=+d.i;addPts(3);persist();render();toast('הצבעת בסקר +3 נקודות')},
+ rename:()=>{const v=$('#nm').value.trim();if(!v)return toast('הכנס שם');DB.me.name=v;persist();render();toast('השם עודכן')},
+ mf:d=>{S.mf=d.t;render()},
+ open:d=>{const x=C().media.find(m=>m.id===d.id);if(!x)return;if(x.type==='photo')return openModal(`<img src="${esc(x.url)}" alt="${esc(x.title)}" style="width:100%;border-radius:12px"><h3 style="margin-top:10px">${esc(x.title)}</h3>`);
+  const e=embed(x.url||'');openModal(`<div class="${x.type==='vertical'?'vert':''}">${e.k==='iframe'?`<iframe src="${esc(e.src)}" allowfullscreen></iframe>`:e.k==='video'?`<video src="${esc(e.src)}" controls></video>`:`<p>הקישור נפתח באתר חיצוני.</p>${/^https?:\/\//.test(e.src)?`<a class="btn" target="_blank" rel="noopener" href="${esc(e.src)}">פתיחת הקישור</a>`:'<p class="muted">לא הוזן קישור תקין.</p>'}`}</div><h3 style="margin-top:10px">${esc(x.title)}</h3>`)},
+ /* ניהול */
+ at:d=>{S.at=d.t;render()},logout:()=>{S.admin=false;render()},
+ am:d=>{S.am=d.id;render()},
+ st:d=>{const c=C(),m=findM(c,S.am);m.status=d.s;if(d.s==='live'){m.clock={run:true,base:m.clock.base||0,t0:Date.now()};}
+   else{if(m.clock.run)m.clock.base=minute(m);m.clock.run=false;if(d.s==='upcoming')m.clock.base=0;}
+   if(d.s==='finished'){m.clock.base=Math.max(m.clock.base,90);award(c,m)}persist();render();toast('סטטוס המשחק עודכן')},
+ clk:()=>{const m=findM(C(),S.am);if(m.clock.run){m.clock.base=minute(m);m.clock.run=false}else{m.clock.t0=Date.now();m.clock.run=true}persist();render()},
+ delM:()=>{if(!confirm('למחוק את המשחק?'))return;const c=C();c.matches=c.matches.filter(m=>m.id!==S.am);S.am=null;S.mid=null;persist();render();toast('המשחק נמחק')},
+ delEv:d=>{const m=findM(C(),S.am),e=m.events.find(x=>x.id===d.id);if(e.type==='goal'){if(e.team==='h')m.hs=Math.max(0,m.hs-1);else m.as=Math.max(0,m.as-1)}m.events=m.events.filter(x=>x.id!==d.id);persist();render()},
+ delPl:d=>{const c=C();if(!confirm('למחוק את השחקן?'))return;c.players=c.players.filter(p=>p.id!==d.id);c.matches.forEach(m=>m.lineup=m.lineup.filter(i=>i!==d.id));persist();render()},
+ delMedia:d=>{const c=C();c.media=c.media.filter(x=>x.id!==d.id);persist();render()},
+ togPoll:d=>{const p=C().polls.find(x=>x.id===d.id);p.closed=!p.closed;persist();render()},
+ delPoll:d=>{const c=C();c.polls=c.polls.filter(x=>x.id!==d.id);persist();render()},
+ delNews:d=>{const c=C();c.news=c.news.filter(x=>x.id!==d.id);persist();render()},
+ plan:d=>{C().plan=d.p;persist();render();toast('המסלול הוחלף (הדגמה בלבד)')},
+ quote:()=>toast('באבטיפוס אין שליחה בפועל – זו נקודת חיבור עתידית'),
+ csv:()=>{const c=C(),rows=[['סוג','פריט','ערך']];Object.entries(c.mom).forEach(([mid,o])=>Object.entries(o).forEach(([pid,v])=>rows.push(['שחקן מצטיין',(c.players.find(p=>p.id===pid)||{name:pid}).name,v])));c.polls.forEach(p=>p.opts.forEach(o=>rows.push(['סקר: '+p.q,o.t,o.v])));
+   const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=c.id+'-engagement.csv';a.click();toast('הקובץ הורד')},
+ reset:()=>{if(confirm('לאפס את כל נתוני ההדגמה בדפדפן זה?')){DB=seed();S.club='bs';S.mid=S.am=null;persist();render(1);toast('הנתונים אופסו')}},
+ like:d=>{const p=DB.community.find(x=>x.id===d.id);if(!p)return;p.likes=p.likes||[];const i=p.likes.indexOf(DB.me.name);if(i>=0)p.likes.splice(i,1);else p.likes.push(DB.me.name);persist();render()},
+ comments:d=>{const p=DB.community.find(x=>x.id===d.id);if(p)openModal(`<h3>תגובות לפוסט</h3>${(p.comments||[]).map(x=>`<p style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(x.author)}</b><br>${esc(x.body)}</p>`).join('')||'<p class="muted">אין תגובות עדיין.</p>'}<button class="btn ghost" style="margin-top:12px" onclick="closeModal()">סגירה</button>`)},
+ profile:()=>go('profile')
+};
+function award(c,m){const k=S.club+':'+m.id,p=DB.me.pred[k];if(!p||DB.me.awarded[k])return;DB.me.awarded[k]=1;
+  let pts=outcome(p.h,p.a)===outcome(m.hs,m.as)?10:0;if(p.h===m.hs&&p.a===m.as)pts=30;addPts(pts);toast(pts?`הניחוש שלך נבדק: +${pts} נקודות`:'הניחוש שלך לא היה מדויק')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a]){e.preventDefault();ACT[b.dataset.a](b.dataset)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('mi'))e.target.click()});
+
+/* ================= 7. טפסים ================= */
+const FORM={
+ login:f=>{if(f.get('pin')===ADMIN_PIN){S.admin=true;render(1)}else toast('קוד שגוי')},
+ pred:f=>{const c=C(),m=curM(c),k=key(m.id);if(m.status!=='upcoming')return toast('הניחושים נסגרו');const h=+f.get('h'),a=+f.get('a');c.preds[m.id]=c.preds[m.id]||[];const old=DB.me.pred[k];if(old){const i=c.preds[m.id].findIndex(x=>x.me);if(i>-1)c.preds[m.id].splice(i,1)}c.preds[m.id].push({h,a,me:1});DB.me.pred[k]={h,a};persist();render();toast('הניחוש נשמר')},
+ addMatch:f=>{const c=C(),opp=DB.clubs[f.get('oppId')];if(!opp)return toast('בחרו יריבה');const m={id:uid(),opp:opp.name,oppId:opp.id,home:f.get('home')==='1',date:new Date(f.get('date')).getTime(),status:'upcoming',hs:0,as:0,clock:{run:false,base:0,t0:0},lineup:[],events:[],stats:emptyStats()};c.matches.push(m);S.am=m.id;persist();render();toast('המשחק נוסף')},
+ setScore:f=>{const m=findM(C(),S.am);m.hs=Math.max(0,+f.get('hs'));m.as=Math.max(0,+f.get('as'));m.clock.base=+f.get('min');if(m.clock.run)m.clock.t0=Date.now();persist();render();toast('התוצאה עודכנה')},
+ addEv:f=>{const m=findM(C(),S.am),t=f.get('type'),tm=f.get('team');m.events.push({id:uid(),min:+f.get('min'),type:t,team:tm,text:f.get('text').trim()});if(t==='goal'){if(tm==='h')m.hs++;else m.as++}persist();render();toast('האירוע נוסף')},
+ lineup:f=>{findM(C(),S.am).lineup=f.getAll('p');persist();toast('ההרכב נשמר')},
+ stats:f=>{const m=findM(C(),S.am);['poss','shots','on','corners','fouls'].forEach(k=>m.stats[k]=[+f.get(k+'0'),+f.get(k+'1')]);persist();render();toast('הנתונים נשמרו')},
+ addPl:f=>{C().players.push({id:uid(),name:f.get('name').trim(),num:+f.get('num'),pos:f.get('pos')});persist();render();toast('השחקן נוסף')},
+ addMedia:f=>{const c=C(),type=f.get('type'),title=f.get('title').trim(),url=f.get('url').trim(),file=f.get('file');
+   const add=u=>{c.media.push({id:uid(),type,title,url:u});persist();render();toast('המדיה נוספה')};
+   if(file&&file.size){if(type!=='photo')return toast('העלאת קבצים נתמכת לתמונות בלבד');const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/im.width),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);add(cv.toDataURL('image/jpeg',.75))};im.src=r.result};r.readAsDataURL(file)}
+   else if(url)add(url);else toast('הוסיפו קישור או קובץ תמונה')},
+ addPoll:f=>{const o=f.get('opts').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,6);if(o.length<2)return toast('נדרשות לפחות 2 אפשרויות');C().polls.unshift({id:uid(),q:f.get('q').trim(),closed:false,opts:o.map(t=>({t,v:0}))});persist();render();toast('הסקר פורסם')},
+ addNews:f=>{const source=(f.get('source')||'').trim();if(source&&!/^https?:\/\//i.test(source))return toast('קישור המקור חייב להתחיל ב-https:// או http://');C().news.push({id:uid(),title:f.get('title').trim(),body:f.get('body').trim(),source,date:Date.now()});persist();render();toast('העדכון פורסם')},
+ sponsor:f=>{C().sponsor={name:f.get('name').trim(),text:f.get('text').trim(),url:f.get('url').trim()};persist();toast('שטח הספונסר נשמר')},
+ post:f=>{const body=f.get('body').trim();if(!body)return;DB.community.push({id:uid(),club:DB.me.team,author:DB.me.name,body,date:Date.now(),likes:[],comments:[]});persist();go('community');toast('הפוסט פורסם')},
+ comment:(f,form)=>{const p=DB.community.find(x=>x.id===form.dataset.id),body=f.get('body').trim();if(!p||!body)return;p.comments=p.comments||[];p.comments.push({author:DB.me.name,body,date:Date.now()});persist();render();toast('התגובה נוספה')},
+ profile:f=>{DB.me.name=f.get('name').trim();DB.me.team=f.get('team');persist();render();toast('הפרופיל נשמר') }
+};
+document.addEventListener('submit',e=>{const n=e.target.dataset.f;if(!n)return;e.preventDefault();FORM[n](new FormData(e.target),e.target)});
+
+persist();render(1);
+</script>
+
+<script>
+/* MATCHDAY Supabase Auth via REST — no CDN needed. Publishable key only, never Secret. */
+const SUPABASE_URL='https://pzohxoeiceqyyxnvmyri.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_abUvCMO7RQBpG6JvvT5Thw_SkEap0nC';
+let authUser=null,authProfile=null,session=JSON.parse(localStorage.getItem('matchday_session')||'null');
+const H=()=>({'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session.access_token}:{})});
+async function api(path,opts={}){const r=await fetch(SUPABASE_URL+path,{...opts,headers:{...H(),...(opts.headers||{})}});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.msg||d.message||d.error_description||d.hint||('שגיאה '+r.status));return d}
+const teamOptions=sel=>Object.values(DB.clubs).map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)}</option>`).join('');
+function authError(m){const e=document.querySelector('#autherr');if(e){e.textContent=m;e.style.display='block'}}
+function setSession(s){session=s;authUser=s?.user||null;s?localStorage.setItem('matchday_session',JSON.stringify(s)):localStorage.removeItem('matchday_session')}
+function showAuth(mode='login'){const reg=mode==='register';
+ openModal(`<div class="authbox"><h2>${reg?'הרשמה ל-MATCHDAY':'ברוכים הבאים'}</h2><p class="muted">${reg?'צור חשבון ובחר את הקבוצה האהובה עליך':'התחבר לחשבון שלך'}</p>
+ <form id="authform">${reg?`<label>שם תצוגה</label><input id="aname" required autocomplete="name"><label>הקבוצה האהובה</label><select id="ateam">${teamOptions(S.club)}</select>`:''}
+ <label>אימייל</label><input id="aemail" type="email" required autocomplete="email">
+ <label>סיסמה</label><input id="apass" type="password" required minlength="6" autocomplete="${reg?'new-password':'current-password'}">
+ <div class="autherr" id="autherr" role="alert"></div><button class="authmain">${reg?'יצירת חשבון':'התחברות'}</button></form>
+ <button class="authalt" id="authswitch">${reg?'כבר יש לי חשבון':'אין לי חשבון — להרשמה'}</button></div>`);
+ document.querySelector('#authswitch').onclick=()=>showAuth(reg?'login':'register');
+ document.querySelector('#authform').onsubmit=async e=>{e.preventDefault();
+  const email=document.querySelector('#aemail').value.trim(),password=document.querySelector('#apass').value;
+  try{
+   if(reg){const display_name=document.querySelector('#aname').value.trim(),favorite_team=document.querySelector('#ateam').value;
+    const d=await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:email,password:password,data:{display_name:display_name,favorite_team:favorite_team}})});
+    if(d.access_token){setSession(d);await saveProfile(display_name,favorite_team);await loadProfile();closeModal();toast('החשבון נוצר והתחברת')}
+    else{closeModal();toast('נשלח אימייל אישור — אשר אותו ואז התחבר')}
+   }else{const d=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
+    setSession(d);await loadProfile();closeModal();toast('התחברת בהצלחה')}
+  }catch(err){authError(/failed to fetch/i.test(err.message)?'הדפדפן חסם את החיבור ל-Supabase. פתח את הקובץ בדפדפן רגיל או באתר ב-Netlify, לא בתצוגה המקדימה.':err.message)}}}
+async function saveProfile(display_name,favorite_team){
+ await api('/rest/v1/profiles',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},
+ body:JSON.stringify({id:authUser.id,display_name,favorite_team,updated_at:new Date().toISOString()})})}
+async function loadProfile(){if(!authUser){authProfile=null;renderAuthBtn();return}
+ try{let rows=await api('/rest/v1/profiles?id=eq.'+authUser.id+'&select=*');
+  if(!rows.length){const m=authUser.user_metadata||{};await saveProfile(m.display_name||authUser.email.split('@')[0],m.favorite_team||S.club);
+   rows=await api('/rest/v1/profiles?id=eq.'+authUser.id+'&select=*')}
+  authProfile=rows[0]||null;
+  if(authProfile){DB.me.name=authProfile.display_name;if(DB.clubs[authProfile.favorite_team]){DB.me.team=authProfile.favorite_team;S.club=authProfile.favorite_team}persist();if(window.render)render()}
+ }catch(e){console.warn(e);toast('התחברת, אבל הפרופיל לא נטען: '+e.message)}
+ renderAuthBtn()}
+function renderAuthBtn(){document.querySelector('#authbtn').textContent=authUser?(authProfile?.display_name||'הפרופיל שלי'):'התחברות'}
+function showProfile(){openModal(`<div class="authbox"><h2>הפרופיל שלי</h2><p class="muted">${esc(authUser.email)}</p>
+ <form id="pform"><label>שם תצוגה</label><input id="pname" required value="${esc(authProfile?.display_name||'')}">
+ <label>הקבוצה האהובה</label><select id="pteam">${teamOptions(authProfile?.favorite_team||S.club)}</select>
+ <div class="autherr" id="autherr"></div><button class="authmain">שמירת פרופיל</button></form>
+ <button class="authalt" id="logout">התנתקות</button></div>`);
+ document.querySelector('#pform').onsubmit=async e=>{e.preventDefault();try{await saveProfile(document.querySelector('#pname').value.trim(),document.querySelector('#pteam').value);await loadProfile();closeModal();toast('הפרופיל נשמר')}catch(err){authError(/failed to fetch/i.test(err.message)?'הדפדפן חסם את החיבור ל-Supabase. פתח את הקובץ בדפדפן רגיל או באתר ב-Netlify, לא בתצוגה המקדימה.':err.message)}};
+ document.querySelector('#logout').onclick=async()=>{try{await api('/auth/v1/logout',{method:'POST'})}catch(e){}setSession(null);authProfile=null;renderAuthBtn();closeModal();toast('התנתקת')}}
+document.querySelector('#authbtn').onclick=()=>authUser?showProfile():showAuth('login');
+(async()=>{if(session?.access_token){try{authUser=await api('/auth/v1/user');await loadProfile()}catch(e){setSession(null);renderAuthBtn()}}else renderAuthBtn()})();
+</script>
+</body>
+</html>
